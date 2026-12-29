@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cell Lab · Stockholm</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 4%;max-width:1260px;background:#0a1422;color:#edf4fc;font:15px/1.5 system-ui}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,label{letter-spacing:.13em;text-transform:uppercase;color:#8ce5db;font-size:12px}h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.05em;line-height:1;margin:14px 0}main{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:24px}section{border:1px solid #293c53;background:#101f31;border-radius:16px;padding:22px;min-width:0}canvas{width:100%;height:520px;display:block;cursor:crosshair}button,select{background:#1d3853;color:white;padding:10px 15px;border:0;border-radius:8px;font:inherit;cursor:pointer}button{background:#76e3cd;color:#102637;font-weight:650}input{width:100%;accent-color:#76e3cd}p,a,summary{color:#a8bed9}strong{font-size:26px;display:block}h2{font-size:21px}article{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}article div{border-top:1px solid #334258;padding-top:12px}#bars div{border-left:4px solid;padding-left:9px;margin:8px 0}i{display:inline-block;height:8px;border-radius:6px;margin-left:10px}table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid #293c53}tr:last-child{color:#76e3cd}@media(max-width:760px){main{grid-template-columns:1fr}canvas{height:420px}}
+</style>
+<header><small>Radio lab &nbsp; / &nbsp; Stockholm · SE</small><span>Simulation &nbsp; / &nbsp; 48 users · 5 cells</span></header>
+<h1>Mobility & handovers</h1>Central Stockholm · Recorded simulation · QoS policy, 3 dB hysteresis, seed 1
+<main><section><div class="row"><button id="play">Play ×4</button><span id="clock"></span><span>↑ North</span></div>
+<input type="range" min="0" max="179" id="time" value="65" aria-label="Simulation second"><canvas id="map" width="1000" height="1040"></canvas>
+<small>■ Vehicle &nbsp; ● Pedestrian &nbsp; ⦿ Base station</small><br><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></section>
+<section><div class="row"><label for="user">Follow user</label><select id="user"></select></div><article id="metrics"></article><h2>Queue pressure by serving cell</h2><div id="bars"></div><p>Pre-service packets at the sampled instant. Color tracks the serving cell. Click a user or select an ID.</p><h2>Why wait before switching?</h2><p>A candidate must lead by 3 dB for three consecutive 100 ms ticks. Each switch interrupts one tick. Waiting filters rapid reversals but may keep a user on a weaker link.</p>
+<details><summary>Model boundaries</summary>Road geometry is real. Positions, antennas, channel conditions and traffic are simulated. The resource and CQI models are coarse proxies, not 3GPP conformance results.</details></section></main>
+<section style="margin-top:20px;overflow:auto"><small>60 experiments / means across 10 paired seeds</small><h2>Deadline-aware vs. proportional fair</h2><p>Reduction in urgent expiry rate with the same 3 dB handover settings: @DELTA@.</p>
+<table><tr><th>Policy</th><th>Switch rule</th><th>Switches</th><th>Returns ≤ 2s</th><th>Urgent expiry</th><th>Mbps</th><th>Jain</th><th>Block use</th></tr>@TABLE@</table></section>
+<script>
+const frames=@FRAMES@,roads=@ROADS@,sites=[[115,152],[514,195],[301,440],[122,755],[528,731]],colors=['#54ded3','#f9b359','#b099ff','#f87d90','#65befa'];
+const $=s=>document.getElementById(s),c=$('map'),ctx=c.getContext('2d'),sel=$('user'),t=$('time');
+for(let i=0;i<48;i++)sel.add(new Option((i%16<8?'Vehicle ':'Walker ')+String(i+1).padStart(2,'0'),i));
+function transform(){let k=Math.min(c.width/675,c.height/945);return [k,(c.width-k*626)/2,(c.height-k*890)/2]}
+function draw(){
+ c.width=Math.round(c.clientWidth*2);c.height=Math.round(c.clientHeight*2);
+ let [k,dx,dy]=transform();ctx.setTransform(k,0,0,k,dx,dy);
+ const f=frames[+t.value],u=f[+sel.value];$('clock').textContent=t.value+' s / 179 s';
+ function line(x,y,a,b,color,w){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+ function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ for(let [x,y,a,b,m] of roads)line(x,y,a,b,m?'#40566c':'#233b50',m?3:1.5);
+ sites.forEach(([x,y],j)=>{dot(x,y,120,colors[j]+'10');dot(x,y,19,colors[j]);dot(x,y,14,'#102137');ctx.fillStyle='white';ctx.font='bold 17px system-ui';ctx.fillText(j+1,x-5,y+6)});
+ let load=[0,0,0,0,0];for(let [id,x,y,j,s,q,n] of f){load[j]+=n;ctx.fillStyle=colors[j];if(id%16<8)ctx.fillRect(x-5,y-5,10,10);else dot(x,y,5,colors[j])}
+ let [id,x,y,j,s,q,n,h]=u;
+ for(let a=Math.max(1,t.value-25);a<=t.value;a++)line(...frames[a-1][id].slice(1,3),...frames[a][id].slice(1,3),'white',2);
+ ctx.setLineDash([6,6]);line(x,y,...sites[j],colors[j],3);ctx.setLineDash([]);dot(x,y,11,'white');dot(x,y,7,colors[j]);
+ line(0,913,100,913,'white',3);ctx.fillStyle='white';ctx.fillText('100 m',110,918);
+ $('metrics').innerHTML=[['Serving cell','C0'+(j+1)],['SINR',s+' dB'],['CQI proxy',q],['Handovers',h],['Queue',n+' pkt'],['Deadline',id%3?'1200 ms':'300 ms']].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('');
+ $('bars').innerHTML=load.map((v,i)=>'<div style="border-color:'+colors[i]+'">C0'+(i+1)+' · '+v+'<i style="background:'+colors[i]+';width:'+v/Math.max(...load,1)*60+'%"></i></div>').join('');
+}
+c.onclick=e=>{let [k,x,y]=transform();let ds=frames[t.value].map(r=>Math.hypot(r[1]*k+x-e.offsetX*2,r[2]*k+y-e.offsetY*2));sel.value=ds.indexOf(Math.min(...ds));draw()};
+let timer; $('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='Play ×4'}else{timer=setInterval(()=>{t.value=(+t.value+1)%180;draw()},250);$('play').textContent='Pause'}};
+sel.onchange=t.oninput=window.onresize=draw;draw();
+</script></html>

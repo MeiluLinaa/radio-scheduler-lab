@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio scheduler | Policy comparison</title><style>
+body{max-width:980px;margin:5% auto;padding:0 4%;font:16px/1.6 system-ui;color:#162540;background:#f4f3ee}
+h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.05em;line-height:1.04;margin:16px 0}
+summary{cursor:pointer;font-weight:650}details{background:white;border-radius:12px;padding:20px;margin:12px 0;overflow:auto}
+p{color:#485973}table{width:100%;margin:16px 0;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left}th,td{padding:9px;white-space:nowrap;border-bottom:1px solid #e6e9ec}
+meter{width:110px;accent-color:#11635b}small{color:#167066;font-weight:bold;letter-spacing:.1em}</style>
+<small>RADIO LAB / SIMULATED TRAFFIC</small><h1>Who gets the next slot?</h1>
+<p>4 policies · 4 scenarios · 10 paired seeds · 1,600,000 simulated slots</p><details ><summary>Light · QueueAware vs MaxRate +0.00 Mbps</summary>
+    <table><tr><th>Policy</th><th>Mbps ± SD</th><th>Jain</th><th>p95 ms</th><th>Dropped</th></tr><tr><th>RR</th><td><meter value="2.8656800000000002" min="0" max="24"></meter> 2.87 ± 0.04</td>
+        <td>0.999</td><td>4.0</td><td>0.00%</td></tr><tr><th>MaxRate</th><td><meter value="2.8656800000000002" min="0" max="24"></meter> 2.87 ± 0.04</td>
+        <td>0.999</td><td>4.8</td><td>0.00%</td></tr><tr><th>QueueAware</th><td><meter value="2.8656800000000002" min="0" max="24"></meter> 2.87 ± 0.04</td>
+        <td>0.999</td><td>4.0</td><td>0.00%</td></tr><tr><th>PF</th><td><meter value="2.8656" min="0" max="24"></meter> 2.87 ± 0.04</td>
+        <td>0.999</td><td>4.8</td><td>0.00%</td></tr></table>
+    <p>Paired throughput difference across seeds: +0.00 to +0.00 Mbps.</p></details><details open><summary>Busy · QueueAware vs MaxRate +5.69 Mbps</summary>
+    <table><tr><th>Policy</th><th>Mbps ± SD</th><th>Jain</th><th>p95 ms</th><th>Dropped</th></tr><tr><th>RR</th><td><meter value="14.00168" min="0" max="24"></meter> 14.00 ± 0.04</td>
+        <td>0.908</td><td>50.0</td><td>32.21%</td></tr><tr><th>MaxRate</th><td><meter value="10.22548" min="0" max="24"></meter> 10.23 ± 0.05</td>
+        <td>0.541</td><td>47.6</td><td>50.49%</td></tr><tr><th>QueueAware</th><td><meter value="15.91628" min="0" max="24"></meter> 15.92 ± 0.02</td>
+        <td>0.794</td><td>45.0</td><td>23.26%</td></tr><tr><th>PF</th><td><meter value="15.81928" min="0" max="24"></meter> 15.82 ± 0.07</td>
+        <td>0.945</td><td>50.0</td><td>23.55%</td></tr></table>
+    <p>Paired throughput difference across seeds: +5.57 to +5.75 Mbps.</p></details><details ><summary>Burst · QueueAware vs MaxRate +2.07 Mbps</summary>
+    <table><tr><th>Policy</th><th>Mbps ± SD</th><th>Jain</th><th>p95 ms</th><th>Dropped</th></tr><tr><th>RR</th><td><meter value="9.45992" min="0" max="24"></meter> 9.46 ± 0.03</td>
+        <td>0.974</td><td>50.0</td><td>23.58%</td></tr><tr><th>MaxRate</th><td><meter value="7.934" min="0" max="24"></meter> 7.93 ± 0.04</td>
+        <td>0.818</td><td>47.0</td><td>35.87%</td></tr><tr><th>QueueAware</th><td><meter value="10.0024" min="0" max="24"></meter> 10.00 ± 0.03</td>
+        <td>0.930</td><td>46.8</td><td>19.20%</td></tr><tr><th>PF</th><td><meter value="10.30304" min="0" max="24"></meter> 10.30 ± 0.03</td>
+        <td>0.972</td><td>49.0</td><td>16.75%</td></tr></table>
+    <p>Paired throughput difference across seeds: +1.96 to +2.15 Mbps.</p></details><details ><summary>Outage · QueueAware vs MaxRate +4.82 Mbps</summary>
+    <table><tr><th>Policy</th><th>Mbps ± SD</th><th>Jain</th><th>p95 ms</th><th>Dropped</th></tr><tr><th>RR</th><td><meter value="13.45056" min="0" max="24"></meter> 13.45 ± 0.04</td>
+        <td>0.863</td><td>50.0</td><td>34.86%</td></tr><tr><th>MaxRate</th><td><meter value="10.1814" min="0" max="24"></meter> 10.18 ± 0.05</td>
+        <td>0.534</td><td>47.1</td><td>50.70%</td></tr><tr><th>QueueAware</th><td><meter value="14.99784" min="0" max="24"></meter> 15.00 ± 0.02</td>
+        <td>0.782</td><td>44.1</td><td>27.67%</td></tr><tr><th>PF</th><td><meter value="14.93048" min="0" max="24"></meter> 14.93 ± 0.06</td>
+        <td>0.907</td><td>50.0</td><td>27.83%</td></tr></table>
+    <p>Paired throughput difference across seeds: +4.70 to +4.87 Mbps.</p></details><p>RR rotates users. MaxRate selects peak channel capacity. QueueAware caps capacity by backlog. PF divides capacity by recent throughput.</p>
+<p>Jain approaches 1 for equal throughput. Delay only covers served packets. Dropped includes expired and overflow packets, excluding pending packets. All values are averages over seeds. Synthetic model, not measured 5G performance.</p></html>
